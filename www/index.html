@@ -73,7 +73,7 @@ h1 small{font-family:var(--mono);font-size:12px;color:var(--ink-2);font-weight:4
 .cmpcol select{font:500 14px var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;width:100%}
 .cmpcol svg{width:100%;height:auto;display:block}
 .cmpinfo{font-size:12.5px;color:var(--ink-2)}
-.stage.cmp .zoom,.stage.cmp .hist #undo,.stage.cmp .hist #redo{display:none}
+.stage.cmp .zoom,.stage.cmp #sharebtn,.stage.cmp .hist #undo,.stage.cmp .hist #redo{display:none}
 .cmptbl td:not(:first-child),.cmptbl th:not(:first-child){text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 @media (max-width:700px){.compare{grid-template-columns:1fr}}
 .hint .bad{color:var(--ink);font-weight:500}
@@ -216,6 +216,28 @@ td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
   .mgr-back{align-items:flex-end;padding:0}
   .mgr{max-width:none;border-radius:16px 16px 0 0;border-bottom:0;max-height:92%;padding:16px 16px calc(16px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)))}
 }
+/* v1.1 */
+header .hdr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.findbtn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:500 13px var(--sans);padding:7px 12px;border-radius:8px;cursor:pointer;min-height:36px}
+.findbtn:hover{background:var(--hover)}
+.findbtn svg,.hbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.stage.cmp #sharebtn{display:none}
+select.preset{font:14px var(--sans);color:var(--ink);background:var(--paper);border:1px dashed var(--line);border-radius:6px;padding:7px 8px;width:100%;min-width:0}
+textarea{font:14px/1.5 var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:7px 9px;width:100%;min-width:0;resize:vertical}
+textarea:focus-visible,select:focus-visible{outline:2px solid var(--line);outline-offset:1px}
+.boxrow .nm small{display:block;font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.find-in{display:flex;flex-direction:row;gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.find-in svg{width:18px;height:18px;flex:none;fill:none;stroke:var(--ink-2);stroke-width:2;stroke-linecap:round}
+.find-in input{border:0;background:none;font:16px var(--sans);padding:8px 0}
+.find-in input:focus-visible{outline:none}
+.fres{display:flex;flex-direction:column;gap:6px;margin:0;padding:0;list-style:none;overflow-y:auto;min-height:0;flex:1 1 auto}
+.fres button{width:100%;text-align:left;border:1px solid var(--rule);background:var(--sheet);border-radius:10px;padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:3px;color:var(--ink);font-family:var(--sans)}
+.fres button:hover{background:var(--hover);border-color:var(--line)}
+.fres .what{font-size:15px;font-weight:500}
+.fres .where{font-size:12.5px;color:var(--ink-2)}
+.fres mark{background:var(--shade-3);color:var(--ink);border-radius:3px;padding:0 2px}
+.box.hit rect{stroke:var(--ink);stroke-dasharray:none}
+#cv .box.hit rect{stroke-width:3px}
 .toast{position:fixed;left:50%;bottom:calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));transform:translateX(-50%);background:var(--sheet);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 14px;font-size:13px;box-shadow:0 4px 16px rgb(0 0 0 / .08)}
 /* 선 두께: 방 벽·가구 바깥 틀만 굵게, 나머지는 그 절반으로 통일 */
 #cv :not(pattern) > :is(rect,path,line,polygon,polyline){vector-effect:non-scaling-stroke;stroke-width:1.5px}
@@ -229,17 +251,18 @@ td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
 <div class="wrap">
   <header>
     <h1>룸 스케일<small>단위 cm</small></h1>
+    <div class="hdr"><button class="findbtn" type="button" data-act="find-open" aria-label="박스 속 물건 찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>물건 찾기</button>
     <nav class="tabs" aria-label="보기 전환">
       <button id="tab-room" type="button" data-act="view-room">방 배치</button>
       <button id="tab-inner" type="button" data-act="view-inner">가구 속 정리</button>
-    </nav>
+    </nav></div>
   </header>
   <div class="plans" id="plans" aria-label="배치안"></div>
   <div class="layout">
     <section class="stage">
       <div class="stage-head"><b id="stage-title"></b><span class="scale" id="scale"></span>
         <span class="zoom" id="zoombar"><button class="hbtn sm" data-act="zoom-out" aria-label="작게 보기">−</button><button class="hbtn sm zl" id="zoomlbl" data-act="zoom-fit" title="화면에 맞추기">100%</button><button class="hbtn sm" data-act="zoom-in" aria-label="크게 보기">+</button></span>
-        <span class="hist"><button class="hbtn" id="helpbtn" data-act="help" aria-pressed="false" aria-label="도움말">?</button><button class="hbtn" id="undo" data-act="undo" title="되돌리기 (Ctrl/⌘+Z)" aria-label="되돌리기">↶<span> 되돌리기</span></button><button class="hbtn" id="redo" data-act="redo" title="다시 (Ctrl/⌘+Shift+Z)" aria-label="다시">↷<span> 다시</span></button></span></div>
+        <span class="hist"><button class="hbtn" id="sharebtn" data-act="share-img" title="지금 그림을 이미지로 저장하거나 보내기" aria-label="그림으로 저장·공유"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg><span> 그림 저장</span></button><button class="hbtn" id="helpbtn" data-act="help" aria-pressed="false" aria-label="도움말">?</button><button class="hbtn" id="undo" data-act="undo" title="되돌리기 (Ctrl/⌘+Z)" aria-label="되돌리기">↶<span> 되돌리기</span></button><button class="hbtn" id="redo" data-act="redo" title="다시 (Ctrl/⌘+Shift+Z)" aria-label="다시">↷<span> 다시</span></button></span></div>
       <div class="cvwrap" id="cvwrap"><svg id="cv" xmlns="http://www.w3.org/2000/svg"></svg></div>
       <div class="compare" id="compare" hidden></div>
       <div class="tip" id="tip"></div>
@@ -249,6 +272,7 @@ td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
   </div>
 </div>
 <div class="mgr-back" id="mgr" hidden></div>
+<div class="mgr-back" id="find" hidden></div>
 <div class="toast" id="toast" hidden></div>
 <input type="file" id="importFile" accept=".json,application/json" hidden>
 
@@ -347,7 +371,39 @@ function applySnap(js){
 }
 function undo(){ const h = H(S); if (!h.u.length) return; h.r.push(snapOf(S)); applySnap(h.u.pop()); toast('되돌렸어요') }
 function redo(){ const h = H(S); if (!h.r.length) return; h.u.push(snapOf(S)); applySnap(h.r.pop()); toast('다시 적용했어요') }
-let newShape = 'rect', sideX = 0;
+let newShape = 'rect', sideX = 0, nfPreset = '', nbPreset = '', findOpen = false, findQ = '', foundBox = null;
+// ---------- 자주 쓰는 크기 (cm) ----------
+// 가구: [이름, 가로, 깊이, 높이, 칼락스처럼 정사각 칸이면 [열, 행]]
+const FURN_PRESETS = [
+  ['침대 (매트리스 크기 · 높이는 대략)', [['싱글 침대', 100, 200, 40], ['슈퍼싱글 침대', 110, 200, 40], ['더블 침대', 140, 200, 40], ['퀸 침대', 150, 200, 40], ['킹 침대', 160, 200, 40]]],
+  ['이케아', [['칼락스 2×2', 77, 39, 77, [2, 2]], ['칼락스 1×4', 42, 39, 147, [1, 4]], ['칼락스 2×4', 77, 39, 147, [2, 4]], ['칼락스 4×4', 147, 39, 147, [4, 4]],
+    ['팍스 옷장 100', 100, 58, 201], ['팍스 옷장 50', 50, 58, 201], ['말름 3칸 서랍장', 80, 48, 78], ['말름 6칸 서랍장', 160, 48, 78]]],
+  ['흔한 크기 (대략)', [['책상 120', 120, 60, 73], ['책상 140', 140, 70, 73], ['3인 소파', 210, 90, 80]]],
+];
+// 수납함: [이름, 가로(앞면), 높이, 깊이]
+const BOX_PRESETS = [
+  ['이케아', [['삼라 11L', 39, 14, 28], ['삼라 22L', 39, 28, 28], ['드뢰나 (칼락스 칸 상자)', 33, 33, 38]]],
+];
+function myBoxSizes(){ // 내가 이미 넣어 본 수납함 크기 (모든 배치안)
+  const seen = new Map();
+  for (const q of STORE.plans) for (const f of q.furniture) for (const b of f.boxes){ const k = `${b.name}|${b.w}|${b.h}|${b.d}`; if (!seen.has(k)) seen.set(k, [b.name, b.w, b.h, b.d]) }
+  return [...seen.values()].slice(0, 30);
+}
+function myFurnSizes(){
+  const seen = new Map();
+  for (const q of STORE.plans) for (const f of q.furniture){ const k = `${f.name}|${f.w}|${f.d}|${f.h}`; if (!seen.has(k) && (f.shape || 'rect') === 'rect') seen.set(k, [f.name, f.w, f.d, f.h]) }
+  return [...seen.values()].slice(0, 30);
+}
+const furnPresetList = () => [...FURN_PRESETS, ...(myFurnSizes().length ? [['내가 넣어 본 가구', myFurnSizes()]] : [])];
+const boxPresetList = () => [...(myBoxSizes().length ? [['내가 넣어 본 수납함', myBoxSizes()]] : []), ...BOX_PRESETS];
+const findPreset = (list, key) => { for (const [g, items] of list) for (const it of items) if (g + '|' + it[0] === key) return it; return null };
+const presetSelect = (id, list, key, fmt) => `<select id="${id}" class="preset" aria-label="자주 쓰는 크기에서 고르기"><option value="">자주 쓰는 크기에서 고르기…</option>${list.map(([g, items]) =>
+  `<optgroup label="${esc(g)}">${items.map(it => `<option value="${esc(g + '|' + it[0])}" ${g + '|' + it[0] === key ? 'selected' : ''}>${esc(it[0])} · ${fmt(it)}</option>`).join('')}</optgroup>`).join('')}</select>`;
+function kallaxLayout(cols, rows){ // 33cm 정사각 칸
+  const col = () => stack(Array(rows - 1).fill(33));
+  const build = n => n <= 1 ? col() : {split:'v', at:33, a:col(), b:build(n - 1)};
+  return build(cols);
+}
 let view = 'room', sel = S.furniture[2]?.id || S.furniture[0]?.id || null, selBox = null, selCell = null, selOpen = null, armed = null, drag = null;
 const svg = document.getElementById('cv'), panel = document.getElementById('panel');
 const getF = id => S.furniture.find(f => f.id === id);
@@ -504,9 +560,10 @@ function gridDefs(minor, major, sw, idp = ''){
 }
 
 // 휴대폰처럼 좁은 화면에서는 글자가 너무 작아지지 않게 기준 크기를 키움 (화면에서 약 13px 이상)
-const ppu = vbW => (svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 800) / vbW;
+let exportW = 0; // 그림 저장할 때만: 큰 그림 기준으로 글자 크기 맞추기
+const ppu = vbW => (exportW || svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 800) / vbW;
 function setVB(x, y, w, h){ svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); svg.style.aspectRatio = `${w} / ${h}` }
-const svgW = () => svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 800;
+const svgW = () => exportW || svg.clientWidth || (svg.parentNode && svg.parentNode.clientWidth) || 800;
 function buildRoom(idp = '', pxW = 0){ // 방 평면도 그림 (비교 화면에서도 씀)
   const R = S.room, W = pxW || svgW(); let base = Math.max(R.w, R.d) / 45; base = Math.max(base, 13 / (W / (R.w + base * 6.8))); const m = base * 3.4;
   const vb = [-m, -m, R.w + m * 2, R.d + m * 2], px = W / vb[2], minF = 11 / px;
@@ -578,7 +635,7 @@ function renderRoom(){
   document.getElementById('stage-title').textContent = '방 평면도 (위에서 본 모습)';
   document.getElementById('scale').textContent = `격자 10cm · 굵은 칸 50cm`;
   setHints('가구를 끌어서 옮겨요. 고른 가구 둘레의 숫자는 벽·옆 가구까지 남은 거리(cm)예요.',
-    ['가구를 끌면 벽이나 옆 가구 12cm 안에서 착 붙고, 더 밀면 겹쳐요', '안쪽 겹선이 가구 앞면이에요', '가구를 두 번 누르거나 "속 정리하기"를 누르면 가구 속을 볼 수 있어요', '문·창문도 끌어서 다른 벽으로 옮길 수 있어요', '그림이 작으면 위의 + 버튼으로 크게 보고, 손가락으로 밀어서 둘러볼 수 있어요'],
+    ['가구를 끌면 벽이나 옆 가구 12cm 안에서 착 붙고, 더 밀면 겹쳐요', '안쪽 겹선이 가구 앞면이에요', '가구를 두 번 누르거나 "속 정리하기"를 누르면 가구 속을 볼 수 있어요', '문·창문도 끌어서 다른 벽으로 옮길 수 있어요', '그림이 작으면 위의 + 버튼으로 크게 보고, 손가락으로 밀어서 둘러볼 수 있어요', '"그림 저장" 버튼으로 지금 그림을 이미지로 저장하거나 카톡으로 보낼 수 있어요', '가구 추가의 "자주 쓰는 크기"에서 침대·이케아 가구를 바로 고를 수 있어요'],
     [...(r.bads.length ? [`겹친 가구: ${r.bads.map(esc).join(', ')}`] : []), ...(r.doorBad ? ['문 열리는 자리에 가구가 있어요'] : [])], S.example ? '지금 보이는 건 예시 배치예요' : '');
 }
 let helpOpen = false; try{ helpOpen = localStorage.getItem('room-planner-help') === '1' }catch(e){}
@@ -622,7 +679,7 @@ function renderInner(){
   for (const b of [...f.boxes].sort((a, c) => (c.z || 0) - (a.z || 0))){ // 뒤쪽 박스부터 그려서 앞 박스가 위에
     const bad = boxIssues(f, b, G).length, fs = clamp(Math.min(b.w / 5, b.h / 2.6), base * 0.55, base * 1.05);
     const rows = Math.floor(I.d / b.d);
-    h += `<g class="box${b.id===selBox?' sel':''}${bad?' bad':''}" data-bid="${b.id}">
+    h += `<g class="box${b.id===selBox?' sel':''}${bad?' bad':''}${b.id===foundBox?' hit':''}" data-bid="${b.id}">
       <rect class="k${colorIdx(b.name)}" x="${b.x}" y="${Y(b.y + b.h)}" width="${b.w}" height="${b.h}" rx="${base*0.25}" stroke-width="${base*(b.id===selBox?0.3:0.12)}"/>
       <text x="${b.x + b.w/2}" y="${Y(b.y + b.h/2) - (b.h > fs*3 ? fs*0.2 : -fs*0.35)}" text-anchor="middle" font-size="${fs}" font-weight="600">${esc(b.name)}</text>
       ${b.h > fs * 3 ? `<text x="${b.x + b.w/2}" y="${Y(b.y + b.h/2) + fs*1.05}" text-anchor="middle" font-size="${fs*0.8}" style="font-family:var(--mono)">${b.w}×${b.h}×${b.d}${b.z ? ' · 안쪽 ' + b.z : rows >= 2 ? ' · 앞뒤 ' + rows + '줄' : ''}</text>` : ''}</g>`;
@@ -658,7 +715,7 @@ function renderInner(){
   document.getElementById('scale').textContent = `가로×세로×높이 · 안쪽 ${I.w}×${I.d}×${I.h}`;
   const issues = f.boxes.map(b => [b, boxIssues(f, b, G)]).filter(x => x[1].length);
   setHints('칸을 누르면 나누거나 이름을 붙일 수 있고, 박스는 끌어서 옮겨요.',
-    ['선반·칸막이는 끌어서 옮겨요', '수납함은 끌면 착 붙고, 놓으면 아래로 얹혀요', '옆모습에서도 박스를 끌어 앞뒤·위아래로 옮길 수 있어요', '옆모습에서 가장 진한 굵은 테두리가 고른 박스, 점선이 다른 박스에 가려진 박스예요'],
+    ['박스를 누르고 "안에 든 것"을 적어 두면, 위의 "물건 찾기"로 어디 있는지 찾을 수 있어요', '선반·칸막이는 끌어서 옮겨요', '수납함은 끌면 착 붙고, 놓으면 아래로 얹혀요', '옆모습에서도 박스를 끌어 앞뒤·위아래로 옮길 수 있어요', '옆모습에서 가장 진한 굵은 테두리가 고른 박스, 점선이 다른 박스에 가려진 박스예요'],
     issues.map(([b, is]) => `${esc(b.name)}: ${is.join(', ')}`));
 }
 
@@ -743,9 +800,12 @@ function renderPanel(){
     h += `<section class="card"><h2>방 크기</h2><div class="grid2">${num('room-w', S.room.w, '가로 (cm)')}${num('room-d', S.room.d, '세로 (cm)')}</div></section>`;
     h += `<section class="card"><h2>가구 목록</h2>${S.furniture.length ? `<ul class="list">${S.furniture.map(o =>
       `<li><button data-act="pick" data-id="${o.id}" aria-current="${o.id===sel}"><span class="nm">${esc(o.name)}</span><span class="dim">${o.w}×${o.d}×${o.h}</span></button></li>`).join('')}</ul>` : '<p class="empty">아직 가구가 없어요. 아래에서 추가해 보세요.</p>'}</section>`;
-    h += `<section class="card"><h2>가구 추가</h2><label for="nf-name">이름<input id="nf-name" type="text" placeholder="예: 서랍장"></label>
+    const fpz = nfPreset && findPreset(furnPresetList(), nfPreset);
+    h += `<section class="card"><h2>가구 추가</h2>${presetSelect('nf-preset', furnPresetList(), nfPreset, it => `${it[1]}×${it[2]}×${it[3]}`)}
+      <label for="nf-name">이름<input id="nf-name" type="text" placeholder="예: 서랍장" value="${fpz ? esc(fpz[0]) : ''}"></label>
       <div class="shapes">${['rect','L','tri'].map(k => `<button class="shape" data-act="nshape" data-s="${k}" aria-pressed="${newShape===k}">${shapeIco[k]}${shapeName[k]}</button>`).join('')}</div>
-      <div class="grid3">${num('nf-w', newShape === 'L' ? 160 : newShape === 'tri' ? 40 : 80, '가로')}${num('nf-d', newShape === 'L' ? 140 : newShape === 'tri' ? 40 : 45, '깊이')}${num('nf-h', 100, '높이')}</div>
+      <div class="grid3">${num('nf-w', fpz ? fpz[1] : newShape === 'L' ? 160 : newShape === 'tri' ? 40 : 80, '가로')}${num('nf-d', fpz ? fpz[2] : newShape === 'L' ? 140 : newShape === 'tri' ? 40 : 45, '깊이')}${num('nf-h', fpz ? fpz[3] : 100, '높이')}</div>
+      ${fpz && fpz[4] ? `<p class="note">칸 ${fpz[4][0] * fpz[4][1]}개(한 칸 33×33)까지 나눠서 넣어요.</p>` : ''}
       ${newShape === 'L' ? `<div class="grid2">${num('nf-t1', 60, '가로 쪽 폭')}${num('nf-t2', 60, '세로 쪽 폭')}</div>` : ''}
       <button class="btn primary" data-act="add-f">방에 넣기</button></section>`;
     h += `<section class="card"><h2>문·창문</h2>${R0.openings.length ? `<ul class="list">${R0.openings.map(o =>
@@ -763,6 +823,7 @@ function renderPanel(){
     if (bx){
       h += `<section class="card focus"><h2>선택한 수납함</h2><label for="b-name">이름<input id="b-name" type="text" value="${esc(bx.name)}"></label>
         <div class="grid3">${num('b-w', bx.w, '가로', .1)}${num('b-h', bx.h, '높이', .1)}${num('b-d', bx.d, '깊이', .1)}</div>
+        <label for="b-items">안에 든 것 <span style="font-weight:400">(쉼표나 줄바꿈으로 나눠 적어요)</span><textarea id="b-items" rows="3" placeholder="예: 겨울 이불, 수영복, 여행용 파우치">${esc(bx.items || '')}</textarea></label>
         <label for="b-z">앞에서 안쪽으로 밀어 넣은 거리 (cm)<input id="b-z" type="number" inputmode="decimal" min="0" step=".1" value="${bx.z || 0}"></label>
         <div class="btns"><button class="btn" data-act="dup-b">하나 더</button><button class="btn" data-act="turn-b">눕히기 (가로↔높이)</button><button class="btn danger" data-act="del-b">빼기</button></div></section>`;
     } else if (cell){
@@ -781,12 +842,14 @@ function renderPanel(){
       ${f.innerAuto !== false
         ? `<p class="note">겉 치수 ${f.w}×${f.d}×${f.h} cm에서 판 두께 ${T}cm를 빼서 자동으로 맞췄어요. 겉 치수를 바꾸면 같이 바뀌어요. 안쪽을 직접 재셨으면 그 값으로 고쳐 넣으세요.</p>`
         : `<p class="note">직접 넣은 안쪽 치수예요 (겉 치수 ${f.w}×${f.d}×${f.h} cm).</p><button class="btn" data-act="inner-auto">겉 치수에 맞추기</button>`}</section>`;
-    h += `<section class="card"><h2>수납함 넣기</h2><label for="nb-name">이름<input id="nb-name" type="text" placeholder="예: 리빙박스 M"></label>
-      <div class="grid4">${num('nb-w', 30, '가로', .1)}${num('nb-h', 25, '높이', .1)}${num('nb-d', 35, '깊이', .1)}${num('nb-q', 1, '개수')}</div>
+    const bpz = nbPreset && findPreset(boxPresetList(), nbPreset);
+    h += `<section class="card"><h2>수납함 넣기</h2>${presetSelect('nb-preset', boxPresetList(), nbPreset, it => `${it[1]}×${it[2]}×${it[3]}`)}
+      <label for="nb-name">이름<input id="nb-name" type="text" placeholder="예: 리빙박스 M" value="${bpz ? esc(bpz[0]) : ''}"></label>
+      <div class="grid4">${num('nb-w', bpz ? bpz[1] : 30, '가로', .1)}${num('nb-h', bpz ? bpz[2] : 25, '높이', .1)}${num('nb-d', bpz ? bpz[3] : 35, '깊이', .1)}${num('nb-q', 1, '개수')}</div>
       <button class="btn primary" data-act="add-b">빈 자리에 넣기</button>
       <div id="calc"></div></section>`;
     h += `<section class="card"><h2>들어간 수납함 ${f.boxes.length}개</h2>${f.boxes.length ? f.boxes.map(b => { const is = boxIssues(f, b, G);
-      return `<div class="boxrow${b.id===selBox?' on':''}" data-act="pick-b" data-id="${b.id}"><span class="nm">${esc(b.name)}</span>
+      return `<div class="boxrow${b.id===selBox?' on':''}" data-act="pick-b" data-id="${b.id}"><span class="nm">${esc(b.name)}${b.items ? `<small>${esc(itemsOf(b).join(', '))}</small>` : ''}</span>
       ${is.length ? `<span class="pill">${is[0]}</span>` : `<span class="dim">${b.w}×${b.h}×${b.d}</span>`}<button class="x" data-act="del-b" data-id="${b.id}" aria-label="${esc(b.name)} 빼기">×</button></div>` }).join('') : '<p class="empty">아직 비어 있어요.</p>'}</section>`;
   }
   panel.innerHTML = h;
@@ -809,6 +872,100 @@ function renderCalc(){
 }
 
 function renderAll(){ renderStage(); renderPanel(); renderPlans() }
+
+// ---------- 물건 찾기 ----------
+const itemsOf = b => (b.items || '').split(/[,\n·]+/).map(x => x.trim()).filter(Boolean);
+function boxWhere(f, b){
+  const G = geo(f), cx = b.x + b.w / 2, c = G.cells.find(c => cx >= c.x0 - .01 && cx <= c.x1 + .01 && b.y >= c.bottom - .01 && b.y < c.top);
+  return `${esc(f.name)}${c ? ` › ${c.no}번 칸${c.name ? ' (' + esc(c.name) + ')' : ''}` : ''} › ${esc(b.name)}${b.z ? ` · 안쪽 ${b.z}cm` : ''}`;
+}
+const mark = (text, q) => { const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1; return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)) };
+function findResults(q){
+  const out = [], ql = q.trim().toLowerCase();
+  for (const f of S.furniture) for (const b of f.boxes){
+    const its = itemsOf(b);
+    if (!ql){ if (its.length) out.push({f, b, what:its.join(', ')}); continue }
+    const hitItems = its.filter(x => x.toLowerCase().includes(ql));
+    if (hitItems.length) out.push({f, b, what:hitItems.join(', ')});
+    else if (b.name.toLowerCase().includes(ql) || f.name.toLowerCase().includes(ql)) out.push({f, b, what:its.length ? its.join(', ') : b.name});
+    else { const G = geo(f), cx = b.x + b.w / 2, c = G.cells.find(c => cx >= c.x0 - .01 && cx <= c.x1 + .01 && b.y >= c.bottom - .01 && b.y < c.top);
+      if (c && c.name && c.name.toLowerCase().includes(ql)) out.push({f, b, what:its.length ? its.join(', ') : b.name}) }
+  }
+  return out;
+}
+function renderFindList(){
+  const el = document.getElementById('fres'); if (!el) return;
+  const q = findQ.trim(), res = findResults(q), total = S.furniture.reduce((a, f) => a + f.boxes.length, 0);
+  el.innerHTML = res.length ? res.map(r => `<li><button data-act="find-go" data-f="${r.f.id}" data-b="${r.b.id}"><span class="what">${mark(r.what, q)}</span><span class="where">${boxWhere(r.f, r.b)}</span></button></li>`).join('')
+    : `<li class="note" style="padding:8px 2px">${q ? `"${esc(q)}"이(가) 든 박스가 없어요.` : total ? '박스를 누르고 "안에 든 것"을 적어 두면 여기서 찾을 수 있어요.' : '가구 속에 수납함을 넣고 "안에 든 것"을 적어 보세요.'}</li>`;
+}
+function renderFind(){
+  const el = document.getElementById('find'); el.hidden = !findOpen; document.body.style.overflow = findOpen || mgr.open ? 'hidden' : '';
+  if (!findOpen){ el.innerHTML = ''; return }
+  el.innerHTML = `<div class="mgr" role="dialog" aria-modal="true" aria-labelledby="find-t">
+    <div class="mgr-head"><h2 id="find-t">물건 찾기 <span class="dim" style="font-weight:400">${esc(S.name)}</span></h2><button class="btn" data-act="find-close">닫기</button></div>
+    <label class="find-in" for="find-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find-q" type="search" placeholder="예: 이불, 수영복" value="${esc(findQ)}" autocomplete="off" enterkeyhint="search"></label>
+    <ul class="fres" id="fres"></ul></div>`;
+  renderFindList();
+  setTimeout(() => document.getElementById('find-q')?.focus(), 30);
+}
+document.getElementById('find').addEventListener('input', e => { if (e.target.id === 'find-q'){ findQ = e.target.value; renderFindList() } });
+document.getElementById('find').addEventListener('pointerdown', e => { if (e.target === e.currentTarget){ findOpen = false; renderFind() } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && findOpen){ findOpen = false; renderFind() } });
+
+// ---------- 그림으로 저장·공유 ----------
+function svgToPng(src, title, sub){
+  return new Promise((resolve, reject) => {
+    const vb = src.viewBox.baseVal, W = 1400, H = Math.round(W * vb.height / vb.width), K = 2.2;
+    const cl = src.cloneNode(true), A = [src, ...src.querySelectorAll('*')], B = [cl, ...cl.querySelectorAll('*')];
+    const P = ['fill','fill-opacity','stroke','stroke-opacity','stroke-dasharray','stroke-linecap','stroke-linejoin','opacity','font-family','font-size','font-weight','paint-order','display','visibility'];
+    A.forEach((el, i) => { const cs = getComputedStyle(el); let st = P.map(k => `${k}:${cs.getPropertyValue(k)}`).join(';');
+      const sw = parseFloat(cs.getPropertyValue('stroke-width')) || 0;
+      st += cs.getPropertyValue('vector-effect') === 'non-scaling-stroke' ? `;vector-effect:non-scaling-stroke;stroke-width:${sw * K}px` : `;stroke-width:${cs.getPropertyValue('stroke-width')}`;
+      B[i].setAttribute('style', st); B[i].removeAttribute('class') });
+    cl.setAttribute('width', W); cl.setAttribute('height', H); cl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    cl.querySelectorAll('[data-sbid],[data-bid],[data-fid]').forEach(n => { n.removeAttribute('data-sbid'); n.removeAttribute('data-bid'); n.removeAttribute('data-fid') });
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(cl)], {type:'image/svg+xml'}));
+    const img = new Image();
+    img.onload = () => {
+      const rs = getComputedStyle(document.documentElement), col = k => rs.getPropertyValue(k).trim();
+      const pad = 48, top = 132, cv = document.createElement('canvas'); cv.width = W + pad * 2; cv.height = H + top + 70;
+      const g = cv.getContext('2d'), sans = getComputedStyle(document.body).fontFamily;
+      g.fillStyle = col('--sheet') || '#fbfbfc'; g.fillRect(0, 0, cv.width, cv.height);
+      g.fillStyle = col('--ink') || '#3b4349'; g.font = `600 44px ${sans}`; g.textBaseline = 'alphabetic'; g.fillText(title, pad, 70);
+      g.fillStyle = col('--ink-2') || '#7a848a'; g.font = `400 26px ${sans}`; g.fillText(sub, pad, 110);
+      g.drawImage(img, pad, top, W, H); URL.revokeObjectURL(url);
+      g.font = `500 24px ${sans}`; g.textAlign = 'right'; g.fillText('룸 스케일 · 단위 cm', cv.width - pad, cv.height - 28);
+      cv.toBlob(b => b ? resolve(b) : reject(new Error('png')), 'image/png');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('svg')) };
+    img.src = url;
+  });
+}
+const isNativeApp = () => !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform());
+async function shareImage(){
+  if (view === 'compare') return;
+  const f = getF(sel), inner = view === 'inner' && f, d = new Date();
+  const title = inner ? `${f.name} 속 정리` : `${S.name} 배치도`;
+  const sub = (inner ? `${f.w}×${f.d}×${f.h} · 앞모습·옆모습 · ` : `방 ${S.room.w}×${S.room.d} · `) + `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+  const name = `룸스케일_${title}.png`.replace(/[\\/:*?"<>|\s]+/g, '_');
+  // 고른 표시·통로 숫자 없이, 큰 그림 기준 글자 크기로 다시 그린 뒤 저장
+  const keep = {sel, selBox, selCell, selOpen, foundBox}; if (!inner) sel = null; selBox = null; selCell = null; selOpen = null; foundBox = null; exportW = 1400; renderStage();
+  let blob; try{ blob = await svgToPng(svg, title, sub) }catch(e){ blob = null }
+  exportW = 0; sel = keep.sel; selBox = keep.selBox; selCell = keep.selCell; selOpen = keep.selOpen; foundBox = keep.foundBox; renderStage();
+  if (!blob){ toast('그림을 만들지 못했어요. 다시 눌러 주세요'); return }
+  try{
+    if (isNativeApp()){ // 앱: 파일로 만든 뒤 공유 창 (카톡·갤러리 저장 등)
+      const P = Capacitor.Plugins, b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob) });
+      await P.Filesystem.writeFile({path:name, data:b64, directory:'CACHE'}); const {uri} = await P.Filesystem.getUri({path:name, directory:'CACHE'});
+      await P.Share.share({title, files:[uri], dialogTitle:'그림 보낼 곳 고르기'}); return;
+    }
+    if (window.claude && claude.use){ const dl = await claude.use('downloads'); if (dl){ await dl.save({filename:name, data:blob}); toast('그림을 저장했어요'); return } toast('이 화면에서는 그림을 저장할 수 없어요'); return }
+    const file = new File([blob], name, {type:'image/png'});
+    if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title}); return }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('그림을 저장했어요');
+  }catch(e){ if (!/cancel|abort|declin/i.test(String(e && (e.name + ' ' + e.message || e)) + String(e && e.code))) toast('그림을 보내지 못했어요. 다시 눌러 주세요') }
+}
 function nextName(){ const used = new Set(STORE.plans.map(q => q.name)); for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){ if (!used.has(c + '안')) return c + '안' } return '새 배치안' }
 function renderPlans(){
   const groups = []; for (const q of STORE.plans){ const g = q.group || ''; if (!groups.includes(g)) groups.push(g) }
@@ -896,6 +1053,7 @@ function mgrAct(act, t){
 }
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && mgr.open){ mgr.open = false; renderMgr() }
+  if (e.key === 'Enter' && e.target.id === 'find-q'){ e.preventDefault(); e.target.blur() }
   if (e.key === 'Enter' && e.target.id === 'mgr-gname'){ e.preventDefault(); mgrAct('mgr-group-new', e.target) }
 });
 document.getElementById('mgr').addEventListener('pointerdown', e => {
@@ -1019,13 +1177,18 @@ panel.addEventListener('input', e => {
     case 'cell-name': { const n = node(f, selCell); if (n){ n.name = t.value.trim(); if (!n.name) delete n.name } renderStage(); renderCalc(); save(true); return; }
     case 'cell-w': case 'cell-h': if (ok){ setCellSize(f, selCell, t.id === 'cell-w' ? 'w' : 'h', v); settleAll(f) } break;
     case 'b-name': bx.name = t.value || '수납함'; break;
+    case 'b-items': bx.items = t.value; S.example = false; save(true); return;
     case 'b-w': if (ok) bx.w = v; break; case 'b-h': if (ok) bx.h = v; break; case 'b-d': if (ok) bx.d = v; break; case 'b-z': if (v >= 0) bx.z = v; break;
     case 'nb-w': case 'nb-h': case 'nb-d': renderCalc(); return;
     default: return;
   }
   S.example = false; renderStage(); save(true);
 });
-panel.addEventListener('change', e => { if (['o-name','o-w','o-pos','f-t1','f-t2','f-name','b-name','f-w','f-d','f-h','b-w','b-h','b-d','b-z','i-w','i-h','i-d','cell-w','cell-h'].includes(e.target.id)) renderPanel() });
+panel.addEventListener('change', e => {
+  if (e.target.id === 'nf-preset'){ nfPreset = e.target.value; if (nfPreset) newShape = 'rect'; renderPanel(); return }
+  if (e.target.id === 'nb-preset'){ nbPreset = e.target.value; renderPanel(); return }
+});
+panel.addEventListener('change', e => { if (['o-name','o-w','o-pos','f-t1','f-t2','f-name','b-name','f-w','f-d','f-h','b-w','b-h','b-d','b-z','b-items','i-w','i-h','i-d','cell-w','cell-h'].includes(e.target.id)) renderPanel() });
 
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-act]'); if (!t) return;
@@ -1047,13 +1210,17 @@ document.addEventListener('click', e => {
     case 'inner-auto': f.innerAuto = true; syncInner(f); settleAll(f); break;
     case 'flip': f.flip = !f.flip; break;
     case 'shape': f.shape = t.dataset.s; if (f.shape === 'L'){ f.t1 = f.t1 || Math.min(60, f.d / 2); f.t2 = f.t2 || Math.min(60, f.w / 2) } break;
-    case 'nshape': newShape = t.dataset.s; break;
+    case 'nshape': newShape = t.dataset.s; if (newShape !== 'rect') nfPreset = ''; break;
     case 'del-f': if (prevArmed === f.id){ S.furniture = S.furniture.filter(o => o !== f); sel = S.furniture[0]?.id || null } else armed = f.id; break;
     case 'add-f': {
       const w = val('nf-w'), d = val('nf-d'), h = val('nf-h'); if (!(w > 0 && d > 0 && h > 0)) break;
       const nf = {id:uid(), name:document.getElementById('nf-name').value.trim() || '새 가구', w, d, h, x:0, y:0, rot:0,
         innerAuto:true, inner:{w:1, h:1, d:1}, layout:leaf(), boxes:[], shape:newShape};
       if (newShape === 'L'){ nf.t1 = val('nf-t1') || 60; nf.t2 = val('nf-t2') || 60 }
+      const pz = nfPreset && findPreset(furnPresetList(), nfPreset);
+      if (pz && pz[4] && newShape === 'rect' && w === pz[1] && d === pz[2] && h === pz[3]){ // 칼락스: 33cm 칸으로 나눠 두기
+        const [c, r] = pz[4]; nf.innerAuto = false; nf.inner = {w:r1(c * 33 + (c - 1) * T), h:r1(r * 33 + (r - 1) * T), d:d}; nf.layout = kallaxLayout(c, r) }
+      nfPreset = '';
       nf.x = Math.max(0, (S.room.w - w) / 2) | 0; nf.y = Math.max(0, (S.room.d - d) / 2) | 0;
       S.furniture.push(nf); sel = nf.id; break; }
     case 'split-h': case 'split-v': {
@@ -1071,9 +1238,14 @@ document.addEventListener('click', e => {
       break; }
     case 'pick-b': if (e.target.closest('.x')) return; selBox = t.dataset.id; break;
     case 'del-b': { const id = t.dataset.id || selBox; f.boxes = f.boxes.filter(b => b.id !== id); if (selBox === id) selBox = null; break; }
-    case 'dup-b': { const o = f.boxes.find(b => b.id === selBox); const b = {...o, id:uid()}; autoPlace(f, b); f.boxes.push(b); selBox = b.id; break; }
+    case 'dup-b': { const o = f.boxes.find(b => b.id === selBox); const b = {...o, id:uid(), items:''}; autoPlace(f, b); f.boxes.push(b); selBox = b.id; break; }
     case 'turn-b': { const b = f.boxes.find(b => b.id === selBox); [b.w, b.h] = [b.h, b.w]; settle(f, b); break; }
     case 'plan': switchPlan(t.dataset.id); return;
+    case 'find-open': findOpen = true; renderFind(); return;
+    case 'find-close': findOpen = false; renderFind(); return;
+    case 'find-go': { findOpen = false; renderFind(); sel = t.dataset.f; selBox = t.dataset.b; foundBox = t.dataset.b; selCell = null; view = 'inner'; zoom = 1; renderAll();
+      setTimeout(() => { foundBox = null; if (view === 'inner') renderStage() }, 2500); document.querySelector('.stage').scrollIntoView({block:'start', behavior:'smooth'}); return; }
+    case 'share-img': shareImage(); return;
     case 'help': helpOpen = !helpOpen; try{ localStorage.setItem('room-planner-help', helpOpen ? '1' : '0') }catch(e){} document.getElementById('hint').hidden = !helpOpen; t.setAttribute('aria-pressed', helpOpen); return;
     case 'zoom-in': zoom = Math.min(4, +(zoom * 1.5).toFixed(2)); renderStage(); return;
     case 'zoom-out': zoom = Math.max(1, +(zoom / 1.5).toFixed(2)); if (zoom < 1.05) zoom = 1; renderStage(); return;
