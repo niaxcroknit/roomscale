@@ -69,7 +69,7 @@ h1 small{font-family:var(--mono);font-size:12px;color:var(--ink-2);font-weight:4
 .hbtn span{font-size:13px}
 .hbtn:hover{border-color:var(--line);background:var(--hover)}
 .hbtn:disabled{opacity:.55;cursor:default;background:var(--sheet)}
-@media (max-width:520px){.hbtn span{display:none}.hbtn{font-size:18px}.hbtn.zl{font-size:12px}.stage-head .scale{order:3;width:100%}.stage-head b{width:100%}.zoom{margin-left:0}.hist{margin-left:auto}}
+@media (max-width:520px){.hbtn{min-width:38px;padding:0 6px}.hbtn.sm{min-width:36px}.hbtn.zl{min-width:48px}.zoom,.hist{gap:4px}.hbtn span{display:none}.hbtn{font-size:18px}.hbtn.zl{font-size:12px}.stage-head .scale{order:3;width:100%}.stage-head b{width:100%}.zoom{margin-left:0}.hist{margin-left:auto}}
 .scale{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 #cv{width:100%;height:auto;max-height:78vh;min-height:220px;display:block;margin:0 auto;touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 .cvwrap{overflow:auto;max-height:78vh;-webkit-overflow-scrolling:touch;border-radius:6px}
@@ -900,28 +900,28 @@ function boxWhere(f, b){
 const mark = (text, q) => { const i = q ? text.toLowerCase().indexOf(q.toLowerCase()) : -1; return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<mark>' + esc(text.slice(i, i + q.length)) + '</mark>' + esc(text.slice(i + q.length)) };
 function findResults(q){
   const out = [], ql = q.trim().toLowerCase();
-  for (const f of S.furniture) for (const b of f.boxes){
+  for (const P of [S, ...STORE.plans.filter(x => x !== S)]) for (const f of P.furniture) for (const b of f.boxes){
     const its = itemsOf(b);
-    if (!ql){ if (its.length) out.push({f, b, what:its.join(', ')}); continue }
+    if (!ql){ if (its.length) out.push({P, f, b, what:its.join(', ')}); continue }
     const hitItems = its.filter(x => x.toLowerCase().includes(ql));
-    if (hitItems.length) out.push({f, b, what:hitItems.join(', ')});
-    else if (b.name.toLowerCase().includes(ql) || f.name.toLowerCase().includes(ql)) out.push({f, b, what:its.length ? its.join(', ') : b.name});
+    if (hitItems.length) out.push({P, f, b, what:hitItems.join(', ')});
+    else if (b.name.toLowerCase().includes(ql) || f.name.toLowerCase().includes(ql)) out.push({P, f, b, what:its.length ? its.join(', ') : b.name});
     else { const G = geo(f), cx = b.x + b.w / 2, c = G.cells.find(c => cx >= c.x0 - .01 && cx <= c.x1 + .01 && b.y >= c.bottom - .01 && b.y < c.top);
-      if (c && c.name && c.name.toLowerCase().includes(ql)) out.push({f, b, what:its.length ? its.join(', ') : b.name}) }
+      if (c && c.name && c.name.toLowerCase().includes(ql)) out.push({P, f, b, what:its.length ? its.join(', ') : b.name}) }
   }
   return out;
 }
 function renderFindList(){
   const el = document.getElementById('fres'); if (!el) return;
   const q = findQ.trim(), res = findResults(q), total = S.furniture.reduce((a, f) => a + f.boxes.length, 0);
-  el.innerHTML = res.length ? res.map(r => `<li><button data-act="find-go" data-f="${r.f.id}" data-b="${r.b.id}"><span class="what">${mark(r.what, q)}</span><span class="where">${boxWhere(r.f, r.b)}</span></button></li>`).join('')
+  el.innerHTML = res.length ? res.map(r => `<li><button data-act="find-go" data-p="${r.P.id}" data-f="${r.f.id}" data-b="${r.b.id}"><span class="what">${mark(r.what, q)}</span><span class="where">${r.P !== S ? esc(r.P.name) + ' · ' : ''}${boxWhere(r.f, r.b)}</span></button></li>`).join('')
     : `<li class="note" style="padding:8px 2px">${q ? `"${esc(q)}"이(가) 든 박스가 없어요.` : total ? '박스를 누르고 "안에 든 것"을 적어 두면 여기서 찾을 수 있어요.' : '가구 속에 수납함을 넣고 "안에 든 것"을 적어 보세요.'}</li>`;
 }
 function renderFind(){
   const el = document.getElementById('find'); el.hidden = !findOpen; document.body.style.overflow = findOpen || mgr.open ? 'hidden' : '';
   if (!findOpen){ el.innerHTML = ''; return }
   el.innerHTML = `<div class="mgr" role="dialog" aria-modal="true" aria-labelledby="find-t">
-    <div class="mgr-head"><h2 id="find-t">물건 찾기 <span class="dim" style="font-weight:400">${esc(S.name)}</span></h2><button class="btn" data-act="find-close">닫기</button></div>
+    <div class="mgr-head"><h2 id="find-t">물건 찾기</h2><button class="btn" data-act="find-close">닫기</button></div>
     <label class="find-in" for="find-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="find-q" type="search" placeholder="예: 이불, 수영복" value="${esc(findQ)}" autocomplete="off" enterkeyhint="search"></label>
     <ul class="fres" id="fres"></ul></div>`;
   renderFindList();
@@ -1263,7 +1263,7 @@ document.addEventListener('click', e => {
     case 'plan': switchPlan(t.dataset.id); return;
     case 'find-open': findOpen = true; renderFind(); return;
     case 'find-close': findOpen = false; renderFind(); return;
-    case 'find-go': { findOpen = false; renderFind(); sel = t.dataset.f; selBox = t.dataset.b; foundBox = t.dataset.b; selCell = null; view = 'inner'; zoom = 1; renderAll();
+    case 'find-go': { findOpen = false; renderFind(); if (t.dataset.p && t.dataset.p !== S.id) switchPlan(t.dataset.p); sel = t.dataset.f; selBox = t.dataset.b; foundBox = t.dataset.b; selCell = null; view = 'inner'; zoom = 1; renderAll();
       setTimeout(() => { foundBox = null; if (view === 'inner') renderStage() }, 2500); document.querySelector('.stage').scrollIntoView({block:'start', behavior:'smooth'}); return; }
     case 'share-img': shareImage(); return;
     case 'help': helpOpen = !helpOpen; try{ localStorage.setItem('room-planner-help', helpOpen ? '1' : '0') }catch(e){} document.getElementById('hint').hidden = !helpOpen; t.setAttribute('aria-pressed', helpOpen); return;
