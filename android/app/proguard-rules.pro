@@ -19,3 +19,14 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# 앱 화면(WebView)이 이름으로 부르는 함수는 이름을 바꾸거나 지우지 않아요
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keepattributes *Annotation*, JavascriptInterface, Signature, InnerClasses
+
+# Capacitor 플러그인은 이름으로 찾아서 실행해요
+-keep class com.getcapacitor.** { *; }
+-keep class com.capacitorjs.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * { *; }
